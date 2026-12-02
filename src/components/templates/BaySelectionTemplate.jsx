@@ -1,6 +1,10 @@
 import OperatingHoursCard from "../atoms/OperatingHoursCard";
 import BayList from "../organisms/BayList";
-import { carwashesBays, carwashesInfo } from "../../apis/carwashes";
+import {
+  carwashQueryKeys,
+  carwashesBays,
+  carwashesInfo,
+} from "../../apis/carwashes";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -27,12 +31,12 @@ const BaySelectionTemplate = ({ carwashId }) => {
   const [carwashInfoData, baysData] = useSuspenseQueries({
     queries: [
       {
-        queryKey: ["getCarwashesInfo", carwashId],
-        queryFn: ({ signal }) => carwashesInfo(carwashId, signal),
+        queryKey: carwashQueryKeys.info(carwashId),
+        queryFn: () => carwashesInfo(carwashId),
       },
       {
-        queryKey: ["baylists", carwashId],
-        queryFn: ({ signal }) => carwashesBays(carwashId, signal),
+        queryKey: carwashQueryKeys.baySelection(carwashId),
+        queryFn: () => carwashesBays(carwashId),
       },
     ],
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { instance } from "./instance";
-import { calculatePayment, carwashesBays, carwashesInfo } from "./carwashes";
+import { calculatePayment, carwashQueryKeys } from "./carwashes";
 
 vi.mock("./instance", () => ({
   instance: { get: vi.fn(), post: vi.fn() },
@@ -22,24 +22,21 @@ describe("payment calculation API contract", () => {
   });
 });
 
-describe("carwash query cancellation", () => {
-  it("passes TanStack Query's AbortSignal to the info request", () => {
-    const controller = new AbortController();
-
-    carwashesInfo(12, controller.signal);
-
-    expect(instance.get).toHaveBeenCalledWith("/api/open/carwashes/12/info", {
-      signal: controller.signal,
-    });
+describe("carwash query keys", () => {
+  it("normalizes numeric and string IDs for shared resources", () => {
+    expect(carwashQueryKeys.info("108")).toEqual(carwashQueryKeys.info(108));
   });
 
-  it("passes TanStack Query's AbortSignal to the bay request", () => {
-    const controller = new AbortController();
+  it("does not share query keys between different carwashes", () => {
+    expect(carwashQueryKeys.info(108)).not.toEqual(carwashQueryKeys.info(109));
+    expect(carwashQueryKeys.baySelection(108)).not.toEqual(
+      carwashQueryKeys.baySelection(109),
+    );
+  });
 
-    carwashesBays(12, controller.signal);
-
-    expect(instance.get).toHaveBeenCalledWith("/api/open/carwashes/12/bays", {
-      signal: controller.signal,
-    });
+  it("keeps bay selection and schedule availability in separate cache scopes", () => {
+    expect(carwashQueryKeys.baySelection(108)).not.toEqual(
+      carwashQueryKeys.scheduleAvailability(108),
+    );
   });
 });

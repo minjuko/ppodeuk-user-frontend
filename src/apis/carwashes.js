@@ -22,9 +22,45 @@ export const carwashesSearch = (keywordIds, u_latitude, u_longitude) => {
   );
 };
 
-/** @param {string | number} carwash_id @param {AbortSignal} [signal] */
-export const carwashesInfo = (carwash_id, signal) => {
-  return instance.get(`/api/open/carwashes/${carwash_id}/info`, { signal });
+/** @param {string | number} carwashId */
+const normalizeCarwashQueryId = (carwashId) => {
+  const numericId = Number(carwashId);
+  return Number.isSafeInteger(numericId) && numericId > 0
+    ? numericId
+    : String(carwashId).trim();
+};
+
+/** @param {string | number} carwashId */
+const carwashInfoQueryKey = (carwashId) => [
+  ...carwashQueryKeys.all,
+  normalizeCarwashQueryId(carwashId),
+  "info",
+];
+/** @param {string | number} carwashId */
+const carwashBaySelectionQueryKey = (carwashId) => [
+  ...carwashQueryKeys.all,
+  normalizeCarwashQueryId(carwashId),
+  "bays",
+  "selection",
+];
+/** @param {string | number} carwashId */
+const carwashScheduleAvailabilityQueryKey = (carwashId) => [
+  ...carwashQueryKeys.all,
+  normalizeCarwashQueryId(carwashId),
+  "bays",
+  "schedule-availability",
+];
+
+export const carwashQueryKeys = {
+  all: ["carwashes"],
+  info: carwashInfoQueryKey,
+  baySelection: carwashBaySelectionQueryKey,
+  scheduleAvailability: carwashScheduleAvailabilityQueryKey,
+};
+
+/** @param {string | number} carwash_id */
+export const carwashesInfo = (carwash_id) => {
+  return instance.get(`/api/open/carwashes/${carwash_id}/info`);
 };
 
 /** @param {string | number} carwash_id */
@@ -47,7 +83,7 @@ export const postReviews = (data) => {
   return instance.post("/api/user/reviews", data);
 };
 
-/** @param {string | number} carwash_id @param {AbortSignal} [signal] */
-export const carwashesBays = (carwash_id, signal) => {
-  return instance.get(`/api/open/carwashes/${carwash_id}/bays`, { signal });
+/** @param {string | number} carwash_id */
+export const carwashesBays = (carwash_id) => {
+  return instance.get(`/api/open/carwashes/${carwash_id}/bays`);
 };
