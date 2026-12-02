@@ -86,12 +86,12 @@ npm run build
 | Vitest | **39개 파일, 173개 테스트 통과** |
 | Playwright | **Chromium 12개 테스트 통과** (Query 캐시 흐름 5회 측정 포함) |
 | axe-core | 예약·결제 주요 화면의 WCAG 2.1 A/AA 규칙 자동 검사 통과 |
-| GitHub Actions | **#110 성공** — [작업 브랜치 CI 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46813236693) |
+| GitHub Actions | **#112 성공** — [작업 브랜치 CI 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590) |
 | Production dependency audit | **취약점 0건** (`npm audit --omit=dev`, React Router 7.18.7) |
 
-Playwright는 MSW fixture 기반이며 실제 백엔드·PG 승인과 실기기 접근성을 검증한 결과는 아닙니다. 예약 경로 5회 측정에서는 공통 Query Key 적용 후 세차장 정보 API 요청이 11회에서 6회로 줄고 일정 화면 캐시 엔트리가 4개에서 3개로 줄었습니다. 이는 해당 fixture 흐름에서 측정한 결과입니다. Bay 목록 호출 횟수는 유지했습니다.
+Playwright는 MSW fixture 기반이며 실제 백엔드·PG 승인과 실기기 접근성을 검증한 결과는 아닙니다. 동일 fixture의 기존 로컬 5회 측정 요약에서 공통 Query Key 적용 후 세차장 정보 API 요청 합계는 11회에서 6회(45.45% 감소), Bay API 요청은 10회에서 10회, 일정 화면 캐시는 4개에서 3개였습니다. 반복별 로컬 원본은 보존되지 않아 요약 기록 기반이며 재구성하지 않았습니다. 별도 환경의 최신 CI #112에서는 정보 API 5회, Bay API 10회, 매회 일정 화면 캐시 3개를 확인했으며 로컬 개선 전 수치와 직접 비교하지 않습니다.
 
-`carouselimage1.jpg`의 Git 파일 크기는 변경 이력에서 106,998 bytes→66,413 bytes(37.93%)로 확인했습니다. HTTP 전송량은 측정하지 않았습니다. Lighthouse Performance 88→91 및 LCP 3,578→3,331ms는 원본 report가 없어 검증 성과로 사용하지 않습니다. 최신 코드 변경과 검증 범위는 [2026-12 개선 기록](docs/ppodeuk-frontend-improvement-2026-12.md)과 [커리어 근거](docs/ppodeuk-career-evidence.md)를 참고하세요.
+`carouselimage1.jpg`의 Git 파일 크기는 GitHub에서도 커밋 `a398ff80b03410f33cd6bbc0abee96f6350b5397`와 부모 `b61b142b96c87da7b717f8ebde2828dac34fe36b`를 통해 106,998B→66,413B(37.93% 감소)로 확인했습니다. HTTP 전송량은 측정하지 않았습니다. Lighthouse Performance 88→91 및 LCP 3,578→3,331ms는 원본 report가 없어 검증 성과로 사용하지 않습니다. 전체 `npm audit`는 65건이며 개발 도구 취약점은 후속 관리 과제로 유지합니다. 최신 코드 변경과 검증 범위는 [2026-12 개선 기록](docs/ppodeuk-frontend-improvement-2026-12.md)과 [커리어 근거](docs/ppodeuk-career-evidence.md)를 참고하세요.
 
 ## 관련 문서
 
