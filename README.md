@@ -86,7 +86,7 @@ npm run build
 | Vitest | **39개 파일, 173개 테스트 통과** |
 | Playwright | **Chromium 12개 테스트 통과** (Query 캐시 흐름 5회 측정 포함) |
 | axe-core | 예약·결제 주요 화면의 WCAG 2.1 A/AA 규칙 자동 검사 통과 |
-| GitHub Actions | **#108 성공** — [작업 브랜치 CI 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46800028551) |
+| GitHub Actions | **#110 성공** — [작업 브랜치 CI 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46813236693) |
 | Production dependency audit | **취약점 0건** (`npm audit --omit=dev`, React Router 7.18.7) |
 
 Playwright는 MSW fixture 기반이며 실제 백엔드·PG 승인과 실기기 접근성을 검증한 결과는 아닙니다. 예약 경로 5회 측정에서는 공통 Query Key 적용 후 세차장 정보 API 요청이 11회에서 6회로 줄고 일정 화면 캐시 엔트리가 4개에서 3개로 줄었습니다. 이는 해당 fixture 흐름에서 측정한 결과입니다. Bay 목록 호출 횟수는 유지했습니다.

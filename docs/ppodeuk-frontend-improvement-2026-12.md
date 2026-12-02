@@ -70,6 +70,6 @@
 
 ## 이력 및 PR 상태
 
-1차 결과의 CI #106 및 당시 `c79fab1` 기록은 역사적 검증으로 유지한다. 1차 말미 기준 HEAD `720da4d4dcd1b44b199c1b9778fdd9c588201b68`와 CI #108은 prompt2 작업 전 검증 결과다. 이번 변경은 기존 PR #2 작업 브랜치에 추가 push해 최신 CI로 검증한다. main 병합이나 운영 배포는 수행하지 않는다.
+1차 결과의 CI #106 및 당시 `c79fab1` 기록은 역사적 검증으로 유지한다. prompt2 직전 HEAD `720da4d4dcd1b44b199c1b9778fdd9c588201b68`의 CI #108도 이전 검증으로 구분한다. 이번 변경은 `0b23f67d15006c07a192788d18a6fd6609f5ba39`로 기존 PR #2 작업 브랜치에 push했다. [CI #110 성공](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46813236693)에서 테스트, lint, typecheck, production/demo/E2E build, production bundle isolation, Playwright, production dependency audit가 모두 통과했다. PR #2는 open이며 main 병합이나 운영 배포는 수행하지 않았다.
 
 미완료: React Profiler 분석 및 원본 Lighthouse 수치 재현. 원본 측정 환경이 없거나 PP-2 우선 작업에 포함되지 않아 이번 성과에 사용하지 않았다.

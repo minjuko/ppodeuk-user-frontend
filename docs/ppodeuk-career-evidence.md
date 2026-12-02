@@ -23,4 +23,4 @@
 - API 요청 감소는 MSW fixture, 특정 4개 경로, 브라우저 E2E 5회 조건의 결과다. 실제 사용자 트래픽, 서버 부하, LCP 향상으로 확대 해석하지 않는다.
 - 과거 README의 Lighthouse Performance 88→91 및 LCP 3,578→3,331ms는 원본 보고서와 재현 조건이 없어 검증된 실적으로 사용하지 않는다.
 - React Profiler 렌더 횟수 및 예약 슬롯 계산 시간은 측정하지 않았다.
-- CI #106은 1차 결과 시점 기록이며, CI #108은 prompt2 직전 HEAD의 결과다. 이번 추가 커밋의 CI는 별도로 확인해 기록한다.
+- CI #106은 1차 결과 시점 기록이며, CI #108은 prompt2 직전 HEAD의 결과다. 이번 추가 커밋 `0b23f67`은 [CI #110 성공](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46813236693)으로 확인됐다.
