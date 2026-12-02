@@ -12,7 +12,7 @@ import StatusBar from "../atoms/StatusBar";
 const CarwashDetailTemplate = ({ carwashId }) => {
   const { data } = useSuspenseQuery({
     queryKey: ["getCarwashesInfo", carwashId],
-    queryFn: () => carwashesInfo(carwashId),
+    queryFn: ({ signal }) => carwashesInfo(carwashId, signal),
   });
   const navigate = useNavigate();
   const detailData = data.data.response;

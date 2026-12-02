@@ -83,15 +83,15 @@ npm run build
 
 | 확인 항목 | 결과 |
 |---|---|
-| Vitest | **39개 파일, 165개 테스트 통과** |
+| Vitest | **39개 파일, 172개 테스트 통과** |
 | Playwright | **Chromium 11개 테스트 통과** |
 | axe-core | 예약·결제 주요 화면의 WCAG 2.1 A/AA 규칙 자동 검사 통과 |
 | GitHub Actions | **#80 성공** — [CI #80 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/40477822033) |
-| Production dependency audit | **취약점 0건** (`npm audit --omit=dev`) |
+| Production dependency audit | **취약점 0건** (`npm audit --omit=dev`, React Router 7.18.7) |
 
 Playwright는 MSW fixture 기반이며 실제 백엔드·PG 승인과 실기기 접근성을 검증한 결과는 아닙니다.
 
-이미지 용량은 37.9% 감소했고, 과거 로컬 Lighthouse 측정에서 Performance 88→91, LCP 3,578→3,331ms를 기록했습니다. 운영 성능 측정은 아닙니다.
+기존 README에 기록했던 이미지 용량 37.9% 감소 및 Lighthouse Performance 88→91, LCP 3,578→3,331ms는 과거 로컬 측정 참고값이며 이번 작업에서 원본 report를 재현하지 않았습니다. 이번 개선에서 Lighthouse나 실제 네트워크 절감량을 측정하지 않았습니다. 최신 코드 변경과 검증 범위는 [2026-12 개선 기록](docs/ppodeuk-frontend-improvement-2026-12.md)과 [커리어 근거](docs/ppodeuk-career-evidence.md)를 참고하세요.
 
 ## 관련 문서
 

@@ -28,11 +28,11 @@ const BaySelectionTemplate = ({ carwashId }) => {
     queries: [
       {
         queryKey: ["getCarwashesInfo", carwashId],
-        queryFn: () => carwashesInfo(carwashId),
+        queryFn: ({ signal }) => carwashesInfo(carwashId, signal),
       },
       {
         queryKey: ["baylists", carwashId],
-        queryFn: () => carwashesBays(carwashId),
+        queryFn: ({ signal }) => carwashesBays(carwashId, signal),
       },
     ],
   });

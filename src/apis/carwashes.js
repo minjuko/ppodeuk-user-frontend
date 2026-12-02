@@ -22,9 +22,9 @@ export const carwashesSearch = (keywordIds, u_latitude, u_longitude) => {
   );
 };
 
-/** @param {string | number} carwash_id */
-export const carwashesInfo = (carwash_id) => {
-  return instance.get(`/api/open/carwashes/${carwash_id}/info`);
+/** @param {string | number} carwash_id @param {AbortSignal} [signal] */
+export const carwashesInfo = (carwash_id, signal) => {
+  return instance.get(`/api/open/carwashes/${carwash_id}/info`, { signal });
 };
 
 /** @param {string | number} carwash_id */
@@ -47,7 +47,7 @@ export const postReviews = (data) => {
   return instance.post("/api/user/reviews", data);
 };
 
-/** @param {string | number} carwash_id */
-export const carwashesBays = (carwash_id) => {
-  return instance.get(`/api/open/carwashes/${carwash_id}/bays`);
+/** @param {string | number} carwash_id @param {AbortSignal} [signal] */
+export const carwashesBays = (carwash_id, signal) => {
+  return instance.get(`/api/open/carwashes/${carwash_id}/bays`, { signal });
 };
