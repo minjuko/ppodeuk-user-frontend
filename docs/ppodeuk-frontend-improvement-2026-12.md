@@ -5,6 +5,10 @@
 시작 커밋: `45d8382` (`main`, 시작 시 `origin/main`과 일치)  
 작업 브랜치: `perf/ppodeuk-frontend-portfolio-2026-12`
 
+최종 커밋: `c79fab1aa78e8233d11cf1ca76c5f2badbe9cf6d`
+
+원격 CI: GitHub Actions [#106 성공](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46799997162)
+
 ## 범위와 기여 경계
 
 이번 작업은 사용자 프론트엔드 코드, Git 이력, 문서, 로컬 테스트 및 production/demo 빌드를 확인했다. 별도 백엔드·사업자 저장소, 운영 API, 실제 사용자 데이터, 실제 PG 결제는 사용하지 않았다. 팀 당시 구현과 개인 후속 변경은 저장소 이력 및 기존 프로젝트 문서가 뒷받침하는 범위에서만 구분한다.
@@ -57,12 +61,10 @@ React Router DOM은 `7.18.3`에서 같은 7.x의 `7.18.7`로 올렸다. 현재 `
 - `npm run test:e2e`: Playwright 11개 통과. axe WCAG 2.1 A/AA가 포함된 mock 기반 브라우저 흐름
 - `npm audit --omit=dev`: React Router 패치 전 2건(High 1, Moderate 1), `7.18.7` 패치 뒤 0건
 - 전체 `npm audit`: 65건 (Critical 6, High 29, Moderate 24, Low 6). 현재 조사 범위에서 package.json 직접 production 의존성 취약점은 위 React Router였고, 나머지 개발 의존성은 이번에 일괄 갱신하지 않았다.
-- CI 원격 실행, 실제 backend/PG, Lighthouse 반복 측정, 실제 모바일 기기/스크린리더 검증은 하지 않았다.
+- CI #106은 전체 단계 성공. 실제 backend/PG, Lighthouse 반복 측정, 실제 모바일 기기/스크린리더 검증은 하지 않았다.
 
 ## 남은 확인 사항
 
-1. Playwright 및 axe 실행 결과와 실제 실행 Chrome 버전을 최종 기록한다.
-2. GitHub Actions에서 브랜치 CI를 확인한다.
-3. 실제 요청 취소 여부·요청 수 영향을 원한다면 같은 MSW/API 시나리오에서 라우트 전환 시 네트워크 abort를 계측한다.
-4. 과거의 Lighthouse 수치를 포트폴리오에 재사용하려면 당시 원본 report, 브라우저·throttling 조건, 변경 커밋을 추가로 연결한다.
+1. 실제 요청 취소 여부·요청 수 영향을 더 주장하려면 같은 MSW/API 시나리오에서 라우트 전환 시 네트워크 abort를 계측한다.
+2. 과거의 Lighthouse 수치를 포트폴리오에 재사용하려면 당시 원본 report, 브라우저·throttling 조건, 변경 커밋을 추가로 연결한다.
 
