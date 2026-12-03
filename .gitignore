@@ -22,6 +22,12 @@ coverage/
 playwright-report/
 test-results/
 
+# Local audit and working materials (keep existing user files untracked)
+/docs/PP01-user-frontend-baseline.txt
+/docs/audit-report.txt
+/docs/public-demo-release-plan.local.md
+/prompt/
+
 # Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,react,storybookjs,macos,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,react,storybookjs,macos,windows
 

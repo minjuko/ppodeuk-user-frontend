@@ -4,14 +4,14 @@ import KeyPointInfo from "../atoms/KeyPointInfo";
 import Star from "../atoms/Star";
 import { Tab } from "../molecules/Tab";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { carwashesInfo } from "../../apis/carwashes";
+import { carwashQueryKeys, carwashesInfo } from "../../apis/carwashes";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../atoms/Button";
 import StatusBar from "../atoms/StatusBar";
 
 const CarwashDetailTemplate = ({ carwashId }) => {
   const { data } = useSuspenseQuery({
-    queryKey: ["getCarwashesInfo", carwashId],
+    queryKey: carwashQueryKeys.info(carwashId),
     queryFn: () => carwashesInfo(carwashId),
   });
   const navigate = useNavigate();

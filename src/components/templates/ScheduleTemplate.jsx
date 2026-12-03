@@ -8,7 +8,11 @@ import { Button } from "../atoms/Button";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { saveReservation, setBayId, setCarwashId } from "../../store/action";
-import { carwashesInfo, carwashesBays } from "../../apis/carwashes";
+import {
+  carwashQueryKeys,
+  carwashesInfo,
+  carwashesBays,
+} from "../../apis/carwashes";
 import {
   buildReservationPayload,
   getAvailableDurations,
@@ -58,11 +62,11 @@ const ScheduleTemplate = ({ carwashId, bayId }) => {
   const [washinfo, bayinfo] = useSuspenseQueries({
     queries: [
       {
-        queryKey: ["washinfo", carwashId],
+        queryKey: carwashQueryKeys.info(carwashId),
         queryFn: () => carwashesInfo(carwashId),
       },
       {
-        queryKey: ["bayinfo", carwashId],
+        queryKey: carwashQueryKeys.scheduleAvailability(carwashId),
         queryFn: () => carwashesBays(carwashId),
       },
     ],

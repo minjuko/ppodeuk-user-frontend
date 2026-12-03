@@ -28,6 +28,13 @@ const queryClient = new QueryClient({
   },
 });
 
+if (import.meta.env.MODE === "e2e") {
+  Object.defineProperty(window, "__ppodeukQueryClient", {
+    configurable: false,
+    value: queryClient,
+  });
+}
+
 const prepareDemo = __DEMO_BUILD__
   ? startDemoWorker(() => import("./mocks/worker"))
   : Promise.resolve();
