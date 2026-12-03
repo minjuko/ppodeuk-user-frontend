@@ -2,7 +2,8 @@
 
 기준 저장소: `ppodeuk-user-frontend`\
 작업 브랜치: `perf/ppodeuk-frontend-portfolio-2026-12`\
-기준 HEAD: `2a5d248378787827554e9769e635011082bf43b7`\
+개선 비교 기준: `720da4d4dcd1b44b199c1b9778fdd9c588201b68` → `0b23f67d15006c07a192788d18a6fd6609f5ba39`\
+감사 기준 HEAD: `a995544a7416736a2bf178a4d077d5a54f295239`\
 기존 PR: [#2](https://github.com/minjuko/ppodeuk-user-frontend/pull/2)
 
 이 문서는 기존 CI #106 및 1차 커밋 기록과 이번 2차 검증을 구분한다. 작업은 MSW fixture와 로컬 HTTP 서버를 사용했다. 운영 백엔드, PG 결제, 운영 배포는 사용하지 않았다.
@@ -79,6 +80,6 @@
 
 ## 이력 및 PR 상태
 
-1차 결과의 CI #106, #108, #110은 역사적 검증이다. 기준 HEAD `2a5d248378787827554e9769e635011082bf43b7`의 최신 보조 검증은 [CI #112](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590)이며 run conclusion은 success다. 테스트, lint, typecheck, production/demo/E2E build, production bundle isolation, Playwright, production dependency audit 단계가 완료됐다. E2E-07은 첫 시도 flaky 실패 후 재시도에서 통과해 전체 run이 성공했다. 측정 로그에서는 매회 정보 API 1회·Bay API 2회(5회 합계 5회·10회), 일정 캐시 3개로 확인됐다. 이는 별도 환경의 보조 근거이며 로컬 개선 전 11회와 직접 비교하지 않는다. 로컬 개선 전후 합계는 기존 측정 요약이다. PR #2는 open이며 main 병합이나 운영 배포는 수행하지 않았다.
+CI #112는 [별도 환경의 보조 검증](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590)으로 보존한다. 해당 측정 로그는 매회 정보 API 1회·Bay API 2회(5회 합계 5회·10회), 일정 캐시 3개이며 E2E-07 첫 시도 실패 후 재시도 통과 기록이 있다. 로컬 개선 전 요약과 직접 비교하지 않는다. CI #114는 E2E 12개 모두 통과한 이전 검증이다. 감사 기준 HEAD `a995544a7416736a2bf178a4d077d5a54f295239`의 [최신 검증 CI #116](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46891818102)은 성공했다. 이 기록에는 #116의 개별 측정 로그나 새 측정 수치를 추가하지 않는다. CI는 MSW fixture 기반 자동 검증이며 운영 백엔드·PG 결제·실기기 접근성을 증명하지 않는다. PR #2는 open이며 main 병합이나 운영 배포는 수행하지 않았다.
 
 미완료: React Profiler 분석 및 원본 Lighthouse 수치 재현. 원본 측정 환경이 없거나 PP-2 우선 작업에 포함되지 않아 이번 성과에 사용하지 않았다.

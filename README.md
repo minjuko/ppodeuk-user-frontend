@@ -10,7 +10,7 @@
 |---|---|
 | 팀 프로젝트 | 2023.09.14–2023.11.17 · 프론트엔드 3명, 백엔드 3명 |
 | 담당 역할 | 사용자 예약 흐름, API 연동, 세차장 상세·리뷰·지도 UI 일부 |
-| 개인 개선 | 예약 상태·시간 규칙, 인증·결제 오류 경계, 테스트·CI, 반응형·접근성, 재현 문서 보완 |
+| 개인 개선 | 예약 상태·시간 규칙, TanStack Query 서버 데이터 캐시 관리, 인증·결제 오류 경계, 테스트·CI, 반응형·접근성, 재현 문서 보완 |
 | 팀 성과 | 카카오 테크 캠퍼스 1기 신규 서비스 개발 프로젝트 대상 |
 
 팀 백엔드와 사업자용 서비스는 별도 저장소의 구현입니다. 세부 구조와 검증 범위는 [관련 문서](docs/architecture.md)를 참고하세요.
@@ -46,9 +46,11 @@
 
 - **예약 의존 상태:** 세차장·베이·날짜·시각이 바뀔 때 무효가 된 하위 선택과 결제 TID를 초기화합니다. URL의 식별자와 저장된 예약 상태도 동기화합니다.
 - **예약 시간:** 영업시간, 현재 시각, 기존 예약을 바탕으로 예약 슬롯을 계산합니다. 예약 구간은 `[시작, 종료)`로 비교해 겹침은 막고 바로 이어지는 예약은 허용합니다.
-- **결제 경계:** 가격 응답의 기본 형식, 결제 준비의 TID, redirect URL, callback 값, 승인 응답을 확인합니다. 승인 요청 중 UI 중복 입력을 막고 승인 실패 시 예약 선택은 보존합니다.
+- **서버 데이터 캐시:** TanStack Query로 세차장 정보 Query Key를 통합하고 ID 형식을 정규화했습니다. 예약 단계 간 캐시를 재사용하면서 변경 가능성이 높은 예약 가용성 조회는 별도 캐시 범위로 관리합니다.
+- **결제 경계:** 가격 응답의 기본 형식, 결제 준비의 TID, redirect URL, callback 값, 승인 응답을 확인합니다. 승인 요청 중 UI 중복 입력을 막고 결제 실패 시 예약 선택 상태를 보존합니다.
 - **인증·오류:** 서버 발급 Authorization 값을 전달하며 401이면 token과 인증 상태를 정리하고, 5xx·네트워크 오류는 token을 보존해 재확인 안내로 보냅니다.
 - **모바일·접근성:** 검색 목록 바텀시트는 터치 핸들과 키보드 버튼으로 열고 닫습니다. Playwright에서 대표 viewport, 주요 흐름과 axe WCAG 2.1 A/AA 자동 검사를 확인합니다.
+- **자동화 검증:** Vitest와 Playwright E2E, lint, typecheck, production/demo/E2E build, production bundle의 demo fixture 격리 검사를 CI에서 실행합니다.
 
 ## 실행 방법
 
@@ -84,14 +86,15 @@ npm run build
 | 확인 항목 | 결과 |
 |---|---|
 | Vitest | **39개 파일, 173개 테스트 통과** |
-| Playwright | **Chromium 12개 테스트 통과** (Query 캐시 흐름 5회 측정 포함) |
+| Playwright | **Chromium E2E 12개 통과** |
 | axe-core | 예약·결제 주요 화면의 WCAG 2.1 A/AA 규칙 자동 검사 통과 |
-| GitHub Actions | **#112 성공** — [작업 브랜치 CI 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590) |
-| Production dependency audit | **취약점 0건** (`npm audit --omit=dev`, React Router 7.18.7) |
+| 빌드 및 정적 검사 | lint, typecheck, production/demo/E2E build, production bundle의 demo fixture 격리 검사 통과 |
+| 최신 GitHub Actions | **#116 성공** — [최신 HEAD CI 실행 결과](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46891818102) |
+| Production dependency audit | **취약점 0건** (`npm audit --omit=dev`) |
 
-Playwright는 MSW fixture 기반이며 실제 백엔드·PG 승인과 실기기 접근성을 검증한 결과는 아닙니다. 동일 fixture의 기존 로컬 5회 측정 요약에서 공통 Query Key 적용 후 세차장 정보 API 요청 합계는 11회에서 6회(45.45% 감소), Bay API 요청은 10회에서 10회, 일정 화면 캐시는 4개에서 3개였습니다. 반복별 로컬 원본은 보존되지 않아 요약 기록 기반이며 재구성하지 않았습니다. 별도 환경의 최신 CI #112에서는 정보 API 5회, Bay API 10회, 매회 일정 화면 캐시 3개를 확인했으며 로컬 개선 전 수치와 직접 비교하지 않습니다.
+Playwright는 MSW fixture 기반이며 실제 운영 백엔드·PG 승인·실기기 접근성을 검증한 결과는 아닙니다. 주요 개선은 Query Key 통합, ID 정규화, 예약 가용성 캐시 분리와 단계 간 캐시 재사용입니다. 기존 로컬 5회 측정의 정보 API 합계 11→6회는 반복별 원본이 없는 요약이므로 대표 정량 성과로 강조하지 않습니다. 상세 기록은 [개선·검증 기록](docs/ppodeuk-frontend-improvement-2026-12.md)에 있습니다.
 
-`carouselimage1.jpg`의 Git 파일 크기는 GitHub에서도 커밋 `a398ff80b03410f33cd6bbc0abee96f6350b5397`와 부모 `b61b142b96c87da7b717f8ebde2828dac34fe36b`를 통해 106,998B→66,413B(37.93% 감소)로 확인했습니다. HTTP 전송량은 측정하지 않았습니다. Lighthouse Performance 88→91 및 LCP 3,578→3,331ms는 원본 report가 없어 검증 성과로 사용하지 않습니다. 전체 `npm audit`는 65건이며 개발 도구 취약점은 후속 관리 과제로 유지합니다. 최신 코드 변경과 검증 범위는 [2026-12 개선 기록](docs/ppodeuk-frontend-improvement-2026-12.md)과 [커리어 근거](docs/ppodeuk-career-evidence.md)를 참고하세요.
+`carouselimage1.jpg`의 Git 파일 크기 106,998B→66,413B(37.93% 감소)는 보조 근거입니다. HTTP 전송량이나 페이지 로딩 시간 개선을 뜻하지 않습니다. 전체 `npm audit` 65건은 개발 도구 유지보수 과제로 구분하며 production dependency audit과 분리합니다. 최신 코드 변경과 근거의 한계는 [2026-12 개선 기록](docs/ppodeuk-frontend-improvement-2026-12.md)과 [커리어 근거](docs/ppodeuk-career-evidence.md)를 참고하세요.
 
 ## 관련 문서
 
