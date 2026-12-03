@@ -4,7 +4,7 @@
 작업 브랜치: `perf/ppodeuk-frontend-portfolio-2026-12`\
 개선 비교 기준: `720da4d4dcd1b44b199c1b9778fdd9c588201b68` → `0b23f67d15006c07a192788d18a6fd6609f5ba39`\
 감사 기준 HEAD: `a995544a7416736a2bf178a4d077d5a54f295239`\
-기존 PR: [#2](https://github.com/minjuko/ppodeuk-user-frontend/pull/2)
+기존 PR: [#2](https://github.com/minjuko/ppodeuk-user-frontend/pull/2) (2026-12-03 closed; 이번 로컬 재측정 commit은 PR 이후 추가됨)
 
 이 문서는 기존 CI #106 및 1차 커밋 기록과 이번 2차 검증을 구분한다. 작업은 MSW fixture와 로컬 HTTP 서버를 사용했다. 운영 백엔드, PG 결제, 운영 배포는 사용하지 않았다.
 
@@ -27,27 +27,25 @@
 
 기존 상세·베이 선택 화면은 `getCarwashesInfo` 키를, 일정 화면은 `washinfo` 키를 사용해 동일한 세차장 정보가 캐시에 중복 저장됐다. Bay API도 `baylists`와 `bayinfo` 키가 달랐다. 해당 쿼리 키의 기존 `invalidateQueries`, `refetchQueries`, `setQueryData` 사용은 없었다. QueryClient는 재시도 정책만 지정하며 stale/gc 전역 설정은 지정하지 않았다. Suspense hook 기본 staleTime은 1초다.
 
-동일 412×823 viewport와 활성 MSW fixture에서 상세 → 베이 선택 → 일정 → 뒤로 가기 흐름을 5회 실행했다. 브라우저에서 service worker controller가 `mockServiceWorker.js`인지 확인한 뒤 API 요청, 캐시, 화면 전환 시간을 수집했다. Playwright 측정 테스트는 `e2e/carwash-query-cache.e2e.js`다. 개선 전후 개별 반복 원본 JSON이나 CI artifact는 로컬 저장소에서 찾지 못했다. 아래 요청·캐시 수치는 이미 남아 있던 측정 요약에서 보존했으며, 반복별 행을 재구성하지 않았다. 따라서 원본 계측 데이터가 아니라 요약 기록 기반이다.
+개선 전 원본이 없어 기존 11→6 요약을 재현하기 위해 세 시점의 코드를 각각 분리된 Git worktree에서 비교했다. 개선 전 `94e84b9`와 취소 시도만 포함된 중간 `c79fab1`은 동일한 요청 흐름에서 각각 11회였고, Query Key 통합 후에는 6회였다. `c79fab1`의 앱·package·lockfile tree는 기존 기록의 `720da4d`와 동일하다. 이후 `0b23f67`에서 query key가 정규화·통합되었고, 그 이후 mainline과 현재 HEAD에는 제품 코드 변경이 없다.
 
-측정 재현 조건은 다음과 같다.
+| 비교 빌드 | source SHA | 정보 API 실행별 | 정보 API 합계 | Bay API 실행별 | Bay API 합계 |
+|---|---|---|---:|---|---:|
+| 개선 전 main | `94e84b9f3d8c1e6f8b7740a4ae1d81217f0d0b9f` | 3, 2, 2, 2, 2 | 11 | 2, 2, 2, 2, 2 | 10 |
+| 취소 시도 후, key 통합 전 | `c79fab1aa78e8233d11cf1ca76c5f2badbe9cf6d` | 3, 2, 2, 2, 2 | 11 | 2, 2, 2, 2, 2 | 10 |
+| Query Key 통합 후 | `0b23f67d15006c07a192788d18a6fd6609f5ba39` (현재 측정 코드의 제품 기준은 동일; harness commit `44933a4`) | 2, 1, 1, 1, 1 | 6 | 2, 2, 2, 2, 2 | 10 |
 
-- **비교 기준:** 개선 전 `720da4d4dcd1b44b199c1b9778fdd9c588201b68` (통합 전); 개선 후는 `0b23f67d15006c07a192788d18a6fd6609f5ba39`의 `carwashQueryKeys.info(id)` 통합본.
-- **측정 시점:** 2026년 12월 기존 로컬 계측. 날짜·시각별 반복 로그는 보존되지 않아 더 정확한 시점은 확인할 수 없다.
-- **fixture / 경로:** MSW `mockServiceWorker.js` 활성 확인, carwash ID `108`, 상세→베이 선택→일정→뒤로 가기. 일정 진입 전 베이 선택 화면에서 날짜 피커 두 번째 버튼을 선택.
-- **초기화:** 반복마다 새 Playwright browser context와 페이지를 만들고 닫아 local storage·브라우저 저장소를 분리했다. 각 실행에서 service worker 준비와 API 쿼리 완료를 확인한 뒤 측정했다.
-- **실행 명령:** `npm run build:e2e` 후 `npm run test:e2e` (설정된 preview webServer가 E2E 빌드를 제공; 이 측정은 Playwright suite의 `e2e/carwash-query-cache.e2e.js` 케이스).
+개선 전후 정보 요청은 5회 합계 11→6(45.45% 감소)다. Query Key 통합 전후 비교는 동일 React Router `7.18.7` lockfile을 사용하므로 `c79fab1`→`0b23f67` 변화와 직접 대응한다. 더 이른 `94e84b9`는 React Router `7.18.3`이어서 이 비교에는 라이브러리 버전 차이가 있다. 취소 시도만 반영된 중간 기준에서 요청량이 바뀌지 않았고, key 통합 후에 감소했다.
 
-| 지표 (5회 합계 또는 일정 화면) | 개선 전 | 개선 후 |
-|---|---:|---:|
-| 세차장 정보 API 요청 | 11회 | 6회 (45.45% 감소) |
-| Bay 목록 API 요청 | 10회 | 10회 (변화 없음) |
-| 일정 화면 캐시 엔트리 | 4개 | 3개 |
-| 상세 화면 표시 중앙값 | 396ms | 394ms |
-| 베이 선택 표시 중앙값 | 185ms | 213ms |
-| 일정 표시 중앙값 | 112ms | 113ms |
-| 뒤로 가기 표시 중앙값 | 41ms | 42ms |
+측정 조건:
 
-화면 표시 시간은 비교군마다 첫 화면 표시 1개를 제외한 나머지 4개 표본을 대상으로 중앙값을 비교했다. 개선 전·후 동일한 표본 포함·제외 기준이며, 로컬 E2E fixture에서 UI 표시까지 잰 값이다. 이 시간은 대표 성과로 사용하지 않으며 실제 네트워크 LCP나 운영 응답 시간이 아니다.
+- Node `v22.20.0`, Playwright 브라우저 `156.0.8078.4`, viewport `412×823`, Vite `4.4.9` E2E production build.
+- carwash ID `108`, MSW `mockServiceWorker.js` 활성 여부 확인. 상세 → 베이 선택 → 일정 → 브라우저 뒤로 가기 시나리오를 fresh browser context에서 5회 반복했다.
+- API 요청은 `/api/open/carwashes/108/info`와 `/bays`만 세고, 각 화면의 요청 완료를 브라우저 `requestfinished`/`requestfailed` 이벤트로 기다렸다. 이 계측을 위해 테스트 코드만 수정했으며 앱의 Query 동작은 변경하지 않았다.
+- raw JSON: [baseline](measurements/pp2-query-cache-baseline-2026-12-04.json), [key 통합 전](measurements/pp2-query-cache-intermediate-2026-12-04.json), [key 통합 후](measurements/pp2-query-cache-2026-12-04.json). 후보/개선 후 측정 harness는 `e2e/carwash-query-cache.e2e.js`, commit `44933a474ba65500b0cdc897b0be49437ae7436b`에 있다. Historical build용 간소화 측정 harness는 [pp2-query-cache-historical.e2e.js](measurements/pp2-query-cache-historical.e2e.js)에 보존했다. 과거 worktree에서는 이 파일을 임시로 복사해 사용했다.
+- 실행: 각 기준 worktree에서 `npm ci`, `npm.cmd run build:e2e`, `npm.cmd run test:e2e -- e2e/<측정 파일>.e2e.js`. 작업 전후의 E2E build 결과는 739 modules로 성공했고 각 측정 케이스는 5회 반복을 포함해 통과했다.
+
+일정 화면의 Query cache는 기존 보고서에서 개선 전 4개, 개선 후 3개로 기록되어 있었다. 이번에는 개선 후 각 실행의 3개 cache key를 raw JSON에서 확인했지만 baseline cache snapshot은 새 harness에서 계측하지 않았으므로 cache 개수 변화는 기존 요약으로만 인용한다.
 
 정보 키는 `carwashQueryKeys.info(id)`로 통합하고 숫자형 문자열 ID를 숫자로 정규화했다. Bay 선택과 일정 가용성은 각각 `baySelection` 및 `scheduleAvailability` 키를 계속 분리했다. 예약 가능 정보는 변경 가능성이 더 높으므로, 동일 키 공유로 1초 이내의 캐시 값을 표시하며 최신 조회를 건너뛰지 않도록 했다. 뒤로 가기는 Bay 쿼리의 기본 1초 fresh window 내에서 같은 캐시를 재사용하는 흐름을 확인했다. 서로 다른 세차장 ID와 Bay 조회 목적 간 키 격리는 단위 테스트로 확인했다.
 
@@ -73,13 +71,13 @@
 - `npm audit --omit=dev`: 취약점 0건.
 - 전체 `npm audit`: 65건 (Critical 6, High 29, Moderate 24, Low 6). 직접 의존성으로 `vite`, `vitest`, `storybook`, `postcss`가 보고됐다. 나머지 주요 항목은 Storybook/Vite/Vitest 도구 체인의 transitive 경로이며 `cross-spawn`, `handlebars`, `proxy-addr`, `tar`, `tinypool` 등이 포함됐다. 운영 의존성 감사 결과와 구분하며 무분별한 `--force` 업그레이드는 하지 않았다.
 - 개발 도구 취약점은 후속 관리 과제로 유지한다. 이번 마무리에서 전체 도구 체인을 일괄 업데이트하지 않는다.
-- Vitest: 39개 파일, 173개 테스트 통과.
-- Playwright E2E: 12개 테스트 통과 (측정 케이스에서 동일 흐름 5회 실행 포함).
+- Vitest: 기존 CI/로컬 기록 39개 파일, 173개 테스트 통과.
+- Playwright E2E: 기존 CI/로컬 기록 12개 테스트 통과. 이번에는 측정 케이스 1개를 다시 실행했고 각 기준에서 시나리오 5회를 통과했다.
 - ESLint, TypeScript typecheck, production/demo/E2E build 통과.
 - production bundle demo isolation 검사 통과.
 
 ## 이력 및 PR 상태
 
-CI #112는 [별도 환경의 보조 검증](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590)으로 보존한다. 해당 측정 로그는 매회 정보 API 1회·Bay API 2회(5회 합계 5회·10회), 일정 캐시 3개이며 E2E-07 첫 시도 실패 후 재시도 통과 기록이 있다. 로컬 개선 전 요약과 직접 비교하지 않는다. CI #114는 E2E 12개 모두 통과한 이전 검증이다. 감사 기준 HEAD `a995544a7416736a2bf178a4d077d5a54f295239`의 [최신 검증 CI #116](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46891818102)은 성공했다. 이 기록에는 #116의 개별 측정 로그나 새 측정 수치를 추가하지 않는다. CI는 MSW fixture 기반 자동 검증이며 운영 백엔드·PG 결제·실기기 접근성을 증명하지 않는다. PR #2는 open이며 main 병합이나 운영 배포는 수행하지 않았다.
+CI #112는 [별도 환경의 보조 검증](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590)으로 보존한다. CI #114·#116 기록은 직전 변경 전 검증이며, 현재 로컬 측정과 동일한 반복 원본으로 취급하지 않는다. PR #2는 2026-12-03 closed이고 현재 HEAD `44933a4`는 PR 이후 로컬 commit이다. 기존 PR의 최신 검증인 CI #118은 성공했지만 새 로컬 commit을 원격에서 검증한 것은 아니다. CI와 이번 측정 모두 MSW fixture 기반이며 운영 백엔드·PG 결제·실기기 접근성을 증명하지 않는다. main 병합이나 운영 배포는 수행하지 않았다.
 
-미완료: React Profiler 분석 및 원본 Lighthouse 수치 재현. 원본 측정 환경이 없거나 PP-2 우선 작업에 포함되지 않아 이번 성과에 사용하지 않았다.
+미완료: React Profiler 분석 및 원본 Lighthouse 수치 재현. 원본 측정 환경이 없거나 PP-2 우선 작업에 포함되지 않아 이번 성과에 사용하지 않았다. 이번 재측정은 정보 API 호출 수라는 안정성/중복요청 지표이며 화면 속도, 운영 서버 부하 또는 사용자 체감 개선을 증명하지 않는다.
