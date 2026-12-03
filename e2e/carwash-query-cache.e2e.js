@@ -1,10 +1,14 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import process from "node:process";
 import { expect, test } from "@playwright/test";
 
 const carwashId = 108;
 const apiPrefix = `/api/open/carwashes/${carwashId}/`;
 
-const settleCarwashQueries = async (page) =>
-  page.waitForFunction(() => window.__ppodeukQueryClient.isFetching() === 0);
+const settleCarwashRequests = async (pendingRequests) => {
+  await expect.poll(() => pendingRequests.size).toBe(0);
+};
 
 const cacheSnapshot = async (page) =>
   page.evaluate(() => {
@@ -38,10 +42,16 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
       localStorage.setItem("token", "Bearer portfolio-demo-token");
     });
     const requests = [];
+    const pendingRequests = new Set();
     page.on("request", (request) => {
       const url = new URL(request.url());
-      if (url.pathname.startsWith(apiPrefix)) requests.push(url.pathname);
+      if (url.pathname.startsWith(apiPrefix)) {
+        requests.push(url.pathname);
+        pendingRequests.add(request);
+      }
     });
+    page.on("requestfinished", (request) => pendingRequests.delete(request));
+    page.on("requestfailed", (request) => pendingRequests.delete(request));
 
     const screenMs = {};
     let startedAt = performance.now();
@@ -56,14 +66,14 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     );
     expect(serviceWorkerActive).toBe(true);
     await expect(page.locator(".carwash-detail-primary")).toBeVisible();
-    await settleCarwashQueries(page);
+    await settleCarwashRequests(pendingRequests);
     screenMs.detail = Math.round(performance.now() - startedAt);
     const detailCache = await cacheSnapshot(page);
 
     startedAt = performance.now();
     await page.locator(".carwash-detail-primary").click();
     await expect(page.locator(".reservation-bay-card").first()).toBeVisible();
-    await settleCarwashQueries(page);
+    await settleCarwashRequests(pendingRequests);
     screenMs.baySelection = Math.round(performance.now() - startedAt);
     const bayCache = await cacheSnapshot(page);
 
@@ -71,7 +81,7 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     startedAt = performance.now();
     await page.locator(".reservation-bay-card").first().click();
     await expect(page.locator(".reservation-schedule-page h1")).toBeVisible();
-    await settleCarwashQueries(page);
+    await settleCarwashRequests(pendingRequests);
     screenMs.schedule = Math.round(performance.now() - startedAt);
     const scheduleCache = await cacheSnapshot(page);
     expect(scheduleCache).toHaveLength(3);
@@ -80,7 +90,7 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/bayselection/${carwashId}$`));
     await expect(page.locator(".reservation-bay-card").first()).toBeVisible();
-    await settleCarwashQueries(page);
+    await settleCarwashRequests(pendingRequests);
     screenMs.backToBaySelection = Math.round(performance.now() - startedAt);
     const backCache = await cacheSnapshot(page);
 
@@ -103,13 +113,25 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     await context.close();
   }
 
-  console.log(
-    "PP2 query cache measurement",
-    JSON.stringify({
-      viewport: { width: 412, height: 823 },
-      fixtureConfirmed: true,
-      runs,
-    }),
-  );
+  const measurement = {
+    schemaVersion: 1,
+    recordedAt: new Date().toISOString(),
+    sourceSha: process.env.PP2_SOURCE_SHA ?? null,
+    nodeVersion: process.version,
+    browserVersion: browser.version(),
+    viewport: { width: 412, height: 823 },
+    fixtureConfirmed: true,
+    scenario:
+      "carwash detail -> bay selection -> schedule -> browser back to bay selection",
+    runs,
+  };
+
+  if (process.env.PP2_OUTPUT) {
+    const outputPath = resolve(process.cwd(), process.env.PP2_OUTPUT);
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, `${JSON.stringify(measurement, null, 2)}\n`);
+  }
+
+  console.log("PP2 query cache measurement", JSON.stringify(measurement));
   expect(runs).toHaveLength(5);
 });
