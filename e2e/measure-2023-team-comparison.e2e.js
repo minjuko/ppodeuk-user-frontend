@@ -72,32 +72,43 @@ test("2023 team code comparison: reservation route API requests", async ({
       }),
     );
 
-    await page.goto(`${historicalBaseURL ?? baseURL}/carwashdetail/${carwashId}`);
-    await expect(page.getByRole("heading", { name: "프리미엄터치세차" })).toBeVisible();
+    await page.goto(
+      `${historicalBaseURL ?? baseURL}/carwashdetail/${carwashId}`,
+    );
+    await expect(
+      page.getByRole("heading", { name: "프리미엄터치세차" }),
+    ).toBeVisible();
     await expect.poll(() => pending.size).toBe(0);
     await (isHistorical
       ? page.getByRole("button", { name: "예약하러 가기" })
-      : page.locator(".carwash-detail-primary")).click();
-    await expect(page.getByRole("heading", { name: /베이 선택/ })).toBeVisible();
+      : page.locator(".carwash-detail-primary")
+    ).click();
+    await expect(
+      page.getByRole("heading", { name: /베이 선택/ }),
+    ).toBeVisible();
     await (isHistorical
       ? page.getByText("베이 1", { exact: true })
-      : page.locator(".reservation-bay-card").first()).waitFor();
+      : page.locator(".reservation-bay-card").first()
+    ).waitFor();
     await expect.poll(() => pending.size).toBe(0);
     if (!isHistorical) {
       await page.locator(".reservation-bay-date-picker button").nth(1).click();
     }
     await (isHistorical
       ? page.getByText("베이 1", { exact: true })
-      : page.locator(".reservation-bay-card").first()).click();
+      : page.locator(".reservation-bay-card").first()
+    ).click();
     await (isHistorical
       ? page.getByRole("heading", { name: /베이 1/ })
-      : page.locator(".reservation-schedule-page h1")).waitFor();
+      : page.locator(".reservation-schedule-page h1")
+    ).waitFor();
     await expect.poll(() => pending.size).toBe(0);
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/bayselection/${carwashId}$`));
     await (isHistorical
       ? page.getByText("베이 1", { exact: true })
-      : page.locator(".reservation-bay-card").first()).waitFor();
+      : page.locator(".reservation-bay-card").first()
+    ).waitFor();
     await expect.poll(() => pending.size).toBe(0);
 
     const apiCounts = {
