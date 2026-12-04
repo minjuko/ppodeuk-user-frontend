@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-04T12:03:05.850Z",
+  "sourceSha": "0b23f67d15006c07a192788d18a6fd6609f5ba39",
+  "environment": "Vitest development React + jsdom; StrictMode disabled; not browser layout or production",
+  "scenario": "mount -> date change -> start time select -> duration select",
+  "repeats": 5,
+  "totals": {
+    "ScheduleTemplate": {
+      "commits": 40,
+      "actualDurationMs": 180.393,
+      "baseDurationMs": 183.5,
+      "phases": {
+        "mount": 5,
+        "update": 35
+      }
+    },
+    "TimePicker": {
+      "commits": 30,
+      "actualDurationMs": 46.783,
+      "baseDurationMs": 25.584,
+      "phases": {
+        "mount": 5,
+        "update": 25
+      }
+    },
+    "DurationPicker": {
+      "commits": 35,
+      "actualDurationMs": 13.712,
+      "baseDurationMs": 8.955,
+      "phases": {
+        "mount": 5,
+        "update": 30
+      }
+    }
+  },
+  "interpretation": "Profiler commit durations cover React render work only. jsdom has no browser layout/paint cost. Timer slot count is modest, Redux selectors read scalar IDs, and measured picker work did not justify memoization or selector restructuring."
+}

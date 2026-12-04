@@ -64,7 +64,26 @@
 
 ## PP-2D. 렌더링 분석
 
-이번 작업에서는 React Profiler 측정을 하지 않았다. 따라서 렌더 횟수나 슬롯 계산 비용 관련 성과를 주장하지 않으며, 근거가 없는 memoization도 추가하지 않았다.
+Prompt 11에서 React `<Profiler>` test harness를 만들고 일정 화면을 다섯 번씩 mount→날짜 변경→시작 시간 선택→사용 시간 선택 순으로 계측했다. Vitest development React + jsdom이며 StrictMode는 꺼져 있다. 따라서 브라우저 layout/paint와 production timing을 재지 않는다.
+
+| Profile 범위 | Commits (5회 합계) | `actualDuration` 합계 | `baseDuration` 합계 |
+|---|---:|---:|---:|
+| `ScheduleTemplate` | 40 | 180.393ms | 183.500ms |
+| `TimePicker` | 30 | 46.783ms | 25.584ms |
+| `DurationPicker` | 35 | 13.712ms | 8.955ms |
+
+원본 요약은 [예약 시간 React Profiler 측정](measurements/pp2-reservation-profiler-2026-12.json)에 저장했고 실행 harness는 `src/components/templates/ScheduleTemplate.profiler.test.jsx`다. 시간 선택은 고정된 작은 슬롯 목록을 검사하고, 사용 가능 시간 계산은 예약 목록과 정해진 duration 수에 대해 실행된다. Redux selector도 예약 process의 scalar carwash/bay ID만 구독한다. 이 범위에서 큰 계산 병목이나 상태 구독 과다가 확인되지 않아 memoization 또는 selector 구조 변경은 하지 않았다. Profiler 누적값은 jsdom 테스트 환경의 renderer 비용이고 실제 모바일 frame time이나 전후 성능 향상으로 주장하지 않는다.
+
+## PP-2F. 2023 팀 코드와 2026 개선 코드 비교
+
+2023-11-16 팀 종료 시점 tag `2023-team-final` (`724bbf9a345a9a78802ceaf4a60c2a90b4d2a5cc`)와 Query Key 통합 코드 `0b23f67d15006c07a192788d18a6fd6609f5ba39`를 별도로 빌드해 같은 예약 흐름을 실행했다. 상세 `/carwashdetail/108` → 베이 선택 → 일정 → 브라우저 뒤로 가기 순서이며, 동일 JSON 응답 fixture, viewport `412×823`, Node `v22.20.0`, Playwright Chromium `156.0.8078.4`에서 각 버전 5회 반복했다. 과거 브랜치에는 고정 demo fixture가 없어서 Playwright가 API 두 경로를 직접 mock했다. 화면별 시간이나 렌더 성능은 비교하지 않고 API 요청 수만 집계했다.
+
+| 측정 기준 | 세차장 정보 `/info` 실행별 / 합계 | 베이 `/bays` 실행별 / 합계 |
+|---|---:|---:|
+| 2023 팀 코드 | 3, 2, 2, 2, 2 / 11 | 2, 2, 2, 2, 2 / 10 |
+| 2026 Query Key 통합 | 2, 1, 1, 1, 1 / 6 | 2, 2, 2, 2, 2 / 10 |
+
+정보 API 요청은 반복 5회 합계 기준 11→6, 45.45% 감소했다. 베이 API 요청은 10회로 같았다. 이 역사 비교는 UI가 다른 두 코드에서 대응되는 경로를 통제된 mock 응답으로 실행한 결과다. 운영 응답시간, 실제 백엔드 부하, 사용자 체감 속도 개선은 측정하지 않았다. 원본 [2023 JSON](measurements/pp2-query-cache-2023-team.json), [2026 JSON](measurements/pp2-query-cache-2023-team-2026.json)과 실행 harness `e2e/measure-2023-team-comparison.e2e.js`를 보존했다.
 
 ## PP-2E. 보안과 검증
 
@@ -80,4 +99,4 @@
 
 CI #112는 [별도 환경의 보조 검증](https://github.com/minjuko/ppodeuk-user-frontend/actions/runs/46814112590)으로 보존한다. CI #114·#116 기록은 직전 변경 전 검증이며, 현재 로컬 측정과 동일한 반복 원본으로 취급하지 않는다. PR #2는 2026-12-03 closed이고 현재 HEAD `44933a4`는 PR 이후 로컬 commit이다. 기존 PR의 최신 검증인 CI #118은 성공했지만 새 로컬 commit을 원격에서 검증한 것은 아니다. CI와 이번 측정 모두 MSW fixture 기반이며 운영 백엔드·PG 결제·실기기 접근성을 증명하지 않는다. main 병합이나 운영 배포는 수행하지 않았다.
 
-미완료: React Profiler 분석 및 원본 Lighthouse 수치 재현. 원본 측정 환경이 없거나 PP-2 우선 작업에 포함되지 않아 이번 성과에 사용하지 않았다. 이번 재측정은 정보 API 호출 수라는 안정성/중복요청 지표이며 화면 속도, 운영 서버 부하 또는 사용자 체감 개선을 증명하지 않는다.
+미완료: 실제 브라우저 profiling build에서 layout·paint까지 포함한 Profiler 비교와 원본 Lighthouse 수치 재현. 이번 재측정은 정보 API 호출 수라는 안정성/중복요청 지표이며 화면 속도, 운영 서버 부하 또는 사용자 체감 개선을 증명하지 않는다.

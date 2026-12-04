@@ -19,6 +19,7 @@
 - **모바일 접근성:** Playwright에서 대표 viewport 및 터치/키보드 상호작용, axe-core WCAG 2.1 A/AA 점검을 확인했다.
 - **요청 취소 검증 사례:** Suspense 쿼리에 signal을 전달한 시도에서는 지연 HTTP 응답이 라우트 이탈 후에도 완료됐다. 취소 효과가 관측되지 않아 signal 전달 변경을 제거했다. 실제 요청 취소 개선 성과로 설명하지 않는다.
 - **세차장 정보 Query Key 통합:** 상세·베이 선택·일정 화면의 정보 Query Key를 통합하고 ID를 정규화했다. 같은 MSW fixture, viewport, Node/Playwright에서 production build browser-flow를 5회 반복했다. 개선 전 11회에서 통합 후 6회로 정보 API 호출이 45.45% 줄었고 Bay API는 10회로 유지됐다. 정보 요청은 실행별 `[3,2,2,2,2]`에서 `[2,1,1,1,1]`로 바뀌었다. 취소 시도만 적용한 중간 commit에서도 11회였고, Query Key 통합 후 6회가 확인되어 이 요청 감소를 query 취소 효과로 설명하지 않는다. 반복별 JSON 원본과 harness를 저장했다. 이는 특정 브라우저·MSW 예약 흐름의 API 호출 수이며 운영 서버 부하·응답시간·화면 속도 개선을 뜻하지 않는다. [측정·재현 범위](ppodeuk-frontend-improvement-2026-12.md#pp-2b-query-key와-5회-캐시-측정)
+- **2023 팀 코드 대비:** 2023 팀 종료 tag와 2026 Query Key 통합 버전을 같은 상세→베이→일정→뒤로 가기 흐름에서 각각 production build로 5회 측정했다. 고정 mock 응답을 사용한 세차장 정보 API 호출 합계는 11→6(45.45% 감소), 베이 API는 10→10이었다. 2023 코드에는 별도 fixture 앱이 없어 Playwright API route mock을 적용했다. 이 수치는 동일 로컬 브라우저 시나리오의 요청 횟수이고 운영 성능의 증거는 아니다. [2023 대 2026 원본과 방법](ppodeuk-frontend-improvement-2026-12.md#pp-2f-2023-팀-코드와-2026-개선-코드-비교)
 - **기존 이미지 파일 크기:** GitHub에서 커밋 `a398ff80b03410f33cd6bbc0abee96f6350b5397` 및 부모 `b61b142b96c87da7b717f8ebde2828dac34fe36b`를 독립 확인했다. `public/carouselimage1.jpg` Git 파일 크기는 106,998B→66,413B로 37.93% 감소했다. HTTP 전송량 또는 Lighthouse 개선을 뜻하지 않는다.
 - **자동화 검증:** 39개 Vitest 파일/173 테스트, Playwright 12 테스트, ESLint, TypeScript 검사, production/demo/E2E build 및 production bundle demo-isolation 검사를 통과했다. `npm audit --omit=dev`는 0건이며 전체 audit 65건은 개발 도구 체인의 후속 관리 과제다.
 
@@ -27,6 +28,10 @@
 - CI #112는 별도 환경의 측정 근거로 유지한다. 로컬 역사 비교와 다른 fixture/실행환경이며 직접 비교하지 않는다.
 - PR #2는 닫혔다. 기존 PR의 CI #118은 성공했다. 이 문서 작성 시 로컬 HEAD `44933a474ba65500b0cdc897b0be49437ae7436b`의 harness 보완과 신규 반복 결과는 원격 CI에서 검증하지 않았다.
 - 이번 로컬 비교는 `94e84b9f` (pre-improvement), `c79fab1a` (취소 시도, key 통합 전), `0b23f67d` (key 통합 후)에서 각각 production E2E build 및 동일한 5회 MSW 예약 흐름을 실행했다. 원본 JSON 세 개는 [측정 디렉터리](measurements/)에 저장했다.
+
+## 2023 팀 종료 기준 반복 비교
+
+2023 tag `2023-team-final` (`724bbf9a345a9a78802ceaf4a60c2a90b4d2a5cc`)와 2026 query key 통합 SHA `0b23f67d15006c07a192788d18a6fd6609f5ba39`를 각각 production build에서 실행했다. 동일한 상세→베이 선택→일정→뒤로 가기 흐름과 API JSON fixture, `412×823` viewport, Playwright Chromium `156.0.8078.4`로 5회씩 재현했다. 세차장 정보 요청은 `3,2,2,2,2`(11회)에서 `2,1,1,1,1`(6회)로, 베이 요청은 양쪽 모두 `2,2,2,2,2`(10회)로 집계됐다. 과거 UI의 컴포넌트와 route가 달라 계측은 안정된 API path 횟수에 한정했다. raw 결과는 [2023](measurements/pp2-query-cache-2023-team.json), [2026](measurements/pp2-query-cache-2023-team-2026.json)이다.
 
 ## 포트폴리오 문장 초안
 
@@ -39,5 +44,5 @@
 - CI run `46814112590`은 #112 별도 실행 환경의 보조 근거다. #114 및 최신 #116 검증과 구분한다. 이 run에서 정보 API 5회, Bay API 10회, 매회 일정 화면 캐시 3개였다. 로컬 개선 전 11회와 직접 비교하지 않는다.
 - 화면 표시 시간은 측정표에서 양쪽 모두 각 실행의 첫 화면 표시를 제외한 나머지 4개 표본 중앙값으로 비교했다. 대표 성과로 사용하지 않는다.
 - 과거 README의 Lighthouse Performance 88→91 및 LCP 3,578→3,331ms는 원본 보고서와 재현 조건이 없어 검증된 실적으로 사용하지 않는다.
-- React Profiler 렌더 횟수 및 예약 슬롯 계산 시간은 측정하지 않았다.
+- Prompt 11에서 development/jsdom React Profiler를 5회 실행했다. ScheduleTemplate 40 commits/180.393ms, TimePicker 30/46.783ms, DurationPicker 35/13.712ms (합산 `actualDuration`). 브라우저 layout/paint 및 production timing은 미측정이며 렌더 최적화 성과로 쓰지 않는다. 원본은 `docs/measurements/pp2-reservation-profiler-2026-12.json`.
 - 전체 개발 도구 audit 65건은 후속 관리 과제로 유지한다. 전체 도구 체인을 일괄 업데이트하지 않았다.
