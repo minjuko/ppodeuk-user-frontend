@@ -132,8 +132,8 @@ test("2023 team code comparison: reservation route API requests", async ({
     runs,
   };
 
-  if (process.env.PP2_OUTPUT) {
-    const outputPath = resolve(process.cwd(), process.env.PP2_OUTPUT);
+  if (process.env.PP2_TEAM_OUTPUT) {
+    const outputPath = resolve(process.cwd(), process.env.PP2_TEAM_OUTPUT);
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, `${JSON.stringify(measurement, null, 2)}\n`);
   }

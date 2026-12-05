@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-05T11:37:55.865Z",
+  "sourceSha": "fe52b54e462b50df596f14e7d3c3d670584b4269",
+  "nodeVersion": "v22.20.0",
+  "browserVersion": "156.0.8078.4",
+  "viewport": {
+    "width": 412,
+    "height": 823
+  },
+  "fixtureConfirmed": true,
+  "scenario": "carwash detail -> bay selection -> schedule -> browser back to bay selection",
+  "runs": [
+    {
+      "run": 1,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      }
+    },
+    {
+      "run": 2,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      }
+    },
+    {
+      "run": 3,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      }
+    },
+    {
+      "run": 4,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      }
+    },
+    {
+      "run": 5,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      }
+    }
+  ]
+}

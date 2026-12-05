@@ -46,3 +46,7 @@
 - 과거 README의 Lighthouse Performance 88→91 및 LCP 3,578→3,331ms는 원본 보고서와 재현 조건이 없어 검증된 실적으로 사용하지 않는다.
 - Prompt 11에서 development/jsdom React Profiler를 5회 실행했다. ScheduleTemplate 40 commits/180.393ms, TimePicker 30/46.783ms, DurationPicker 35/13.712ms (합산 `actualDuration`). 브라우저 layout/paint 및 production timing은 미측정이며 렌더 최적화 성과로 쓰지 않는다. 원본은 `docs/measurements/pp2-reservation-profiler-2026-12.json`.
 - 전체 개발 도구 audit 65건은 후속 관리 과제로 유지한다. 전체 도구 체인을 일괄 업데이트하지 않았다.
+
+## Prompt 14 E2E 재현성 보완 (2026-12)
+
+workers=4와 CI worker/retry 설정으로 각각 3회, 총 6회 반복해 모든 실행이 13/13 통과했다. Playwright retry/flaky/skip은 없었다. workers=4 일부 flow의 Info API 추가 호출은 stale query 재검증(HTTP 200)으로 확인했고 제품 캐시 정책은 변경하지 않았다. service worker 준비 대기는 측정 harness 안정성 개선이다. 이번 반복은 기존 11→6 API 호출 성과의 재측정이나 추가 제품 성능 개선이 아니다. `measure-2023-team-comparison` 이름의 실행은 `PP2_BASE_URL` 없이 현재 fixture를 계수했으므로 2023 비교로 활용하지 않는다. 원본은 `docs/measurements/prompt13-playwright-stability/prompt14-*.json`에 보존했다. 이 harness 변경은 2023 팀 프로젝트 기여와 구별되는 개인 후속 검증 작업이다.

@@ -41,21 +41,8 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     await context.addInitScript(() => {
       localStorage.setItem("token", "Bearer portfolio-demo-token");
     });
-    const requests = [];
-    const pendingRequests = new Set();
-    page.on("request", (request) => {
-      const url = new URL(request.url());
-      if (url.pathname.startsWith(apiPrefix)) {
-        requests.push(url.pathname);
-        pendingRequests.add(request);
-      }
-    });
-    page.on("requestfinished", (request) => pendingRequests.delete(request));
-    page.on("requestfailed", (request) => pendingRequests.delete(request));
-
-    const screenMs = {};
-    let startedAt = performance.now();
-    await page.goto(`${baseURL}/carwashdetail/${carwashId}`);
+    // Install and confirm the mock worker before measuring API activity.
+    await page.goto(baseURL);
     await page.waitForFunction(
       () => navigator.serviceWorker.controller !== null,
     );
@@ -65,6 +52,40 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
       ),
     );
     expect(serviceWorkerActive).toBe(true);
+
+    const requests = [];
+    const pendingRequests = new Set();
+    let stage = "detail";
+    const runStartedAt = performance.now();
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith(apiPrefix)) {
+        requests.push({
+          path: url.pathname,
+          method: request.method(),
+          stage,
+          startedAtMs: Math.round(performance.now() - runStartedAt),
+          status: null,
+          failure: null,
+        });
+        request.__pp13Event = requests.at(-1);
+        pendingRequests.add(request);
+      }
+    });
+    page.on("requestfinished", async (request) => {
+      const event = request.__pp13Event;
+      if (event) event.status = (await request.response())?.status() ?? null;
+      pendingRequests.delete(request);
+    });
+    page.on("requestfailed", (request) => {
+      const event = request.__pp13Event;
+      if (event) event.failure = request.failure()?.errorText ?? "unknown";
+      pendingRequests.delete(request);
+    });
+
+    const screenMs = {};
+    let startedAt = performance.now();
+    await page.goto(`${baseURL}/carwashdetail/${carwashId}`);
     await expect(page.locator(".carwash-detail-primary")).toBeVisible();
     await settleCarwashRequests(pendingRequests);
     screenMs.detail = Math.round(performance.now() - startedAt);
@@ -72,12 +93,14 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
 
     startedAt = performance.now();
     await page.locator(".carwash-detail-primary").click();
+    stage = "bay-selection";
     await expect(page.locator(".reservation-bay-card").first()).toBeVisible();
     await settleCarwashRequests(pendingRequests);
     screenMs.baySelection = Math.round(performance.now() - startedAt);
     const bayCache = await cacheSnapshot(page);
 
     await page.locator(".reservation-bay-date-picker button").nth(1).click();
+    stage = "schedule";
     startedAt = performance.now();
     await page.locator(".reservation-bay-card").first().click();
     await expect(page.locator(".reservation-schedule-page h1")).toBeVisible();
@@ -87,6 +110,7 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     expect(scheduleCache).toHaveLength(3);
 
     startedAt = performance.now();
+    stage = "back-navigation";
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/bayselection/${carwashId}$`));
     await expect(page.locator(".reservation-bay-card").first()).toBeVisible();
@@ -95,13 +119,14 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     const backCache = await cacheSnapshot(page);
 
     const apiCounts = {
-      info: requests.filter((path) => path.endsWith("/info")).length,
-      bays: requests.filter((path) => path.endsWith("/bays")).length,
+      info: requests.filter((request) => request.path.endsWith("/info")).length,
+      bays: requests.filter((request) => request.path.endsWith("/bays")).length,
     };
     expect(apiCounts.info + apiCounts.bays).toBeGreaterThan(0);
     runs.push({
       run,
       apiCounts,
+      requestEvents: requests,
       cache: {
         detail: detailCache,
         baySelection: bayCache,
@@ -126,8 +151,8 @@ test("PP2 measurement: measures carwash queries and cache across reservation rou
     runs,
   };
 
-  if (process.env.PP2_OUTPUT) {
-    const outputPath = resolve(process.cwd(), process.env.PP2_OUTPUT);
+  if (process.env.PP2_CURRENT_OUTPUT) {
+    const outputPath = resolve(process.cwd(), process.env.PP2_CURRENT_OUTPUT);
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, `${JSON.stringify(measurement, null, 2)}\n`);
   }
