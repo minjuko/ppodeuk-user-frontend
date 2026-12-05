@@ -2,15 +2,15 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "D:\\project\\ppodeuk\\user-frontend\\node_modules\\@playwright\\test\\cli.js",
+      "<repo>\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "--config=playwright.config.js",
       "--workers=4",
       "--reporter=line,json",
       "--output=test-results/prompt14/workers4-r1"
     ],
-    "configFile": "D:\\project\\ppodeuk\\user-frontend\\playwright.config.js",
-    "rootDir": "D:/project/ppodeuk/user-frontend/e2e",
+    "configFile": "<repo>\\playwright.config.js",
+    "rootDir": "<repo>/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": true,
@@ -26,7 +26,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "D:/project/ppodeuk/user-frontend/test-results/prompt14/workers4-r1",
+        "outputDir": "<repo>/test-results/prompt14/workers4-r1",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -34,7 +34,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "D:/project/ppodeuk/user-frontend/e2e",
+        "testDir": "<repo>/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.e2e.js"
@@ -46,15 +46,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "D:\\project\\ppodeuk\\user-frontend\\test-results\\prompt14\\workers4-r1",
+        "outputDir": "<repo>\\test-results\\prompt14\\workers4-r1",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 4
         },
         "name": "",
-        "testDir": "D:\\project\\ppodeuk\\user-frontend\\e2e",
-        "snapshotDir": "D:\\project\\ppodeuk\\user-frontend\\e2e",
+        "testDir": "<repo>\\e2e",
+        "snapshotDir": "<repo>\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.e2e.js",
         "timeout": 45000,

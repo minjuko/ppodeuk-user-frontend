@@ -65,3 +65,5 @@ workers=4 측정 spec의 5 흐름 Info 요청 횟수는 각 반복에서 `1,1,1,
 `ScheduleTemplate.profiler.test.jsx`는 일반 `npm test`에서 기존 profiler JSON을 쓰지 않는다. `PP2_PROFILER_OUTPUT`가 지정된 경로에만 결과를 저장하고, 저장 결과에는 `executionMode=explicit-profiler-measurement`와 `PP2_PROFILER_SOURCE_SHA` 또는 실행 시점 Git HEAD를 기록한다. 일반 전체 테스트 40 files/174 tests 통과 후 기존 `pp2-reservation-profiler-2026-12.json`의 SHA-256은 `58F51C2DF3F2788539DF3CBCE84CA1AA0744F9E07EC7C6036349E8B13632C307`로 유지됐다. 별도 출력 경로를 지정한 targeted run에서 실행 모드와 HEAD 기록을 확인했다.
 
 `measure-2023-team-comparison.e2e.js` 결과에는 `targetMode`와 `targetSource`를 기록한다. `PP2_BASE_URL` 없이 실행하면 `current-preview`와 현재 Git HEAD를 표시한다. 기존 team raw는 원래 해석을 보존하고 2023 baseline으로 사용하지 않는다. 기존 11→6 측정 원본은 변경하지 않았다.
+
+Prompt 16 privacy review normalized local Windows checkout paths in the six Playwright reporter JSON files to <repo>; test counts, retry data and timings were unchanged.
