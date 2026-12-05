@@ -59,3 +59,9 @@ workers=4 측정 spec의 5 흐름 Info 요청 횟수는 각 반복에서 `1,1,1,
 원인은 `QueryClient`가 모듈 단위로 유지되는 동안 `BaySelectionTemplate`과 `ScheduleTemplate`이 같은 `carwashesInfo` query를 구독하고, 호출부에 `staleTime`/`refetchOnMount` override가 없어 기본 stale 판정에 따라 재마운트 때 refetch하는 동작과 일치한다. 관찰된 추가 요청은 정상 최신화 동작으로 판단한다. 실제 서비스의 cache policy는 변경하지 않았다. workers=4는 load/route timing이 달라 extra refetch가 나타날 수 있으므로 계측 요청 수가 모든 worker 조건에서 고정된다고 해석하지 않는다.
 
 원본 파일은 같은 디렉터리의 `prompt14-workers4-r{1,2,3}-{current,team,report}.json`, `prompt14-ci-r{1,2,3}-{current,team,report}.json`이다. JSON reporter의 `expected=13`, `skipped=0`, `unexpected=0`, `flaky=0`을 각각 확인했다. 측정 spec과 함께 실행한 `measure-2023-team-comparison`의 `PP2_BASE_URL`은 설정하지 않았으므로 team 이름의 파일도 현재 앱 fixture 계수다. 과거 2023 app 측정이나 기존 11→6 비교에 사용하지 않는다. 기존 2023 종료 tag 대비 Info API 11→6 성과의 고정 flow·고정 fixture 근거는 기존 career evidence에 그대로 둔다.
+
+## Prompt 16 측정 원본 보호
+
+`ScheduleTemplate.profiler.test.jsx`는 일반 `npm test`에서 기존 profiler JSON을 쓰지 않는다. `PP2_PROFILER_OUTPUT`가 지정된 경로에만 결과를 저장하고, 저장 결과에는 `executionMode=explicit-profiler-measurement`와 `PP2_PROFILER_SOURCE_SHA` 또는 실행 시점 Git HEAD를 기록한다. 일반 전체 테스트 40 files/174 tests 통과 후 기존 `pp2-reservation-profiler-2026-12.json`의 SHA-256은 `58F51C2DF3F2788539DF3CBCE84CA1AA0744F9E07EC7C6036349E8B13632C307`로 유지됐다. 별도 출력 경로를 지정한 targeted run에서 실행 모드와 HEAD 기록을 확인했다.
+
+`measure-2023-team-comparison.e2e.js` 결과에는 `targetMode`와 `targetSource`를 기록한다. `PP2_BASE_URL` 없이 실행하면 `current-preview`와 현재 Git HEAD를 표시한다. 기존 team raw는 원래 해석을 보존하고 2023 baseline으로 사용하지 않는다. 기존 11→6 측정 원본은 변경하지 않았다.

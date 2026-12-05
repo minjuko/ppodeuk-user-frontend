@@ -1,6 +1,8 @@
 import { Profiler } from "react";
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import process from "node:process";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -173,7 +175,7 @@ describe("ScheduleTemplate React Profiler (development/jsdom only)", () => {
     const summary = {
       schemaVersion: 1,
       recordedAt: new Date().toISOString(),
-      sourceSha: "0b23f67d15006c07a192788d18a6fd6609f5ba39",
+      sourceSha: null,
       environment:
         "Vitest development React + jsdom; StrictMode disabled; not browser layout or production",
       scenario: "mount -> date change -> start time select -> duration select",
@@ -182,10 +184,19 @@ describe("ScheduleTemplate React Profiler (development/jsdom only)", () => {
       interpretation:
         "Profiler commit durations cover React render work only. jsdom has no browser layout/paint cost. Timer slot count is modest, Redux selectors read scalar IDs, and measured picker work did not justify memoization or selector restructuring.",
     };
-    writeFileSync(
-      resolve("docs/measurements/pp2-reservation-profiler-2026-12.json"),
-      `${JSON.stringify(summary, null, 2)}\n`,
-    );
+    const outputPath = process.env.PP2_PROFILER_OUTPUT;
+    if (outputPath) {
+      summary.sourceSha =
+        process.env.PP2_PROFILER_SOURCE_SHA ??
+        execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+      summary.executionMode = "explicit-profiler-measurement";
+      const resolvedOutputPath = resolve(process.cwd(), outputPath);
+      mkdirSync(dirname(resolvedOutputPath), { recursive: true });
+      writeFileSync(
+        resolvedOutputPath,
+        `${JSON.stringify(summary, null, 2)}\n`,
+      );
+    }
     console.log(JSON.stringify(summary, null, 2));
   });
 });

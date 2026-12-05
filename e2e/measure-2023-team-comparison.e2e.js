@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { expect, test } from "@playwright/test";
 
@@ -122,7 +123,15 @@ test("2023 team code comparison: reservation route API requests", async ({
   const measurement = {
     schemaVersion: 1,
     recordedAt: new Date().toISOString(),
-    sourceSha: process.env.PP2_SOURCE_SHA ?? null,
+    sourceSha:
+      process.env.PP2_SOURCE_SHA ??
+      (isHistorical
+        ? null
+        : execFileSync("git", ["rev-parse", "HEAD"], {
+            encoding: "utf8",
+          }).trim()),
+    targetMode: isHistorical ? "historical-2023" : "current-preview",
+    targetSource: isHistorical ? "PP2_BASE_URL" : "Playwright baseURL",
     nodeVersion: process.version,
     browserVersion: browser.version(),
     viewport: { width: 412, height: 823 },
