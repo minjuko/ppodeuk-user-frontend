@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-05T11:29:04.214Z",
+  "sourceSha": "fe52b54e462b50df596f14e7d3c3d670584b4269",
+  "nodeVersion": "v22.20.0",
+  "browserVersion": "156.0.8078.4",
+  "viewport": {
+    "width": 412,
+    "height": 823
+  },
+  "fixtureConfirmed": true,
+  "scenario": "carwash detail -> bay selection -> schedule -> browser back to bay selection",
+  "runs": [
+    {
+      "run": 1,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      },
+      "cache": {
+        "detail": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470130314,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "baySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470130314,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470130924,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "schedule": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470130314,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470130924,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470131305,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "backToBaySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470131458,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470130924,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470131305,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ]
+      },
+      "screenMs": {
+        "detail": 1265,
+        "baySelection": 413,
+        "schedule": 236,
+        "backToBaySelection": 166
+      }
+    },
+    {
+      "run": 2,
+      "apiCounts": {
+        "info": 1,
+        "bays": 2
+      },
+      "cache": {
+        "detail": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470133229,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "baySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470133229,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470133564,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "schedule": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470133229,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470133564,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470133905,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "backToBaySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470133229,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470133564,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470133905,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ]
+      },
+      "screenMs": {
+        "detail": 948,
+        "baySelection": 242,
+        "schedule": 142,
+        "backToBaySelection": 106
+      }
+    },
+    {
+      "run": 3,
+      "apiCounts": {
+        "info": 1,
+        "bays": 2
+      },
+      "cache": {
+        "detail": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470135785,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "baySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470135785,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470136184,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "schedule": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470135785,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470136184,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470136510,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "backToBaySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470135785,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470136184,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470136510,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ]
+      },
+      "screenMs": {
+        "detail": 866,
+        "baySelection": 153,
+        "schedule": 159,
+        "backToBaySelection": 97
+      }
+    },
+    {
+      "run": 4,
+      "apiCounts": {
+        "info": 1,
+        "bays": 2
+      },
+      "cache": {
+        "detail": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470138187,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "baySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470138187,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470138518,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "schedule": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470138187,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470138518,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470138817,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "backToBaySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470138187,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470138518,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470138817,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ]
+      },
+      "screenMs": {
+        "detail": 679,
+        "baySelection": 302,
+        "schedule": 117,
+        "backToBaySelection": 124
+      }
+    },
+    {
+      "run": 5,
+      "apiCounts": {
+        "info": 2,
+        "bays": 2
+      },
+      "cache": {
+        "detail": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470141287,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "baySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470141287,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470141790,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "schedule": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470141287,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470141790,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470142259,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ],
+        "backToBaySelection": [
+          {
+            "key": [
+              "carwashes",
+              108,
+              "info"
+            ],
+            "dataUpdatedAt": 1796470142469,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "selection"
+            ],
+            "dataUpdatedAt": 1796470141790,
+            "status": "success",
+            "fetchStatus": "idle"
+          },
+          {
+            "key": [
+              "carwashes",
+              108,
+              "bays",
+              "schedule-availability"
+            ],
+            "dataUpdatedAt": 1796470142259,
+            "status": "success",
+            "fetchStatus": "idle"
+          }
+        ]
+      },
+      "screenMs": {
+        "detail": 823,
+        "baySelection": 390,
+        "schedule": 342,
+        "backToBaySelection": 118
+      }
+    }
+  ]
+}
